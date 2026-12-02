@@ -11,6 +11,8 @@ Designed specifically for vocational education (VET) and aligned with the **[AI 
 
 > Status: **stable** (v1.0.0).
 
+![AISim — Interactive AI & Machine Learning Simulations in Moodle](docs/screenshots/hero.gif)
+
 ---
 
 ## 🎯 Features

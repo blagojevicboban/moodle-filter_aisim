@@ -23,6 +23,11 @@
 
 import Templates from 'core/templates';
 import Notification from 'core/notification';
+import {getStrings} from 'core/str';
+import {fullscreenButton} from 'filter_aisim/fullscreen';
+
+/** The full screen button of each simulation, kept when the layout is rendered again. */
+const buttons = new WeakMap();
 
 /**
  * Render a simulation layout template into its container, replacing what was there.
@@ -34,7 +39,29 @@ import Notification from 'core/notification';
  */
 export const renderTemplate = (container, name, context) =>
     Templates.renderForPromise('filter_aisim/' + name, context)
-        .then(({html, js}) => Templates.replaceNodeContents(container, html, js));
+        .then(({html, js}) => Templates.replaceNodeContents(container, html, js))
+        .then(() => addFullscreen(container));
+
+/**
+ * Put the full screen button in the header of the simulation. The container (not the layout inside it) goes on the
+ * whole screen, so the simulation stays there when its layout is rendered again.
+ *
+ * @param {HTMLElement} container Simulation root element
+ * @returns {Promise}
+ */
+const addFullscreen = async(container) => {
+    const header = container.querySelector('.aisim-header');
+    if (!header) {
+        return;
+    }
+    if (!buttons.has(container)) {
+        const [label, exitLabel] = await getStrings(['fullscreen', 'exitfullscreen']
+            .map((key) => ({key, component: 'filter_aisim'})));
+        buttons.set(container, fullscreenButton({root: container, label, exitLabel,
+            className: 'btn btn-outline-light btn-sm'}));
+    }
+    header.append(buttons.get(container));
+};
 
 /**
  * Wait for a layout render, then run the code that needs the new elements; errors go to the Moodle notification.

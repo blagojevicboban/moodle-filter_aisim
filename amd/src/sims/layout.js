@@ -25,6 +25,7 @@ import Templates from 'core/templates';
 import Notification from 'core/notification';
 import {getStrings} from 'core/str';
 import {fullscreenButton} from 'filter_aisim/fullscreen';
+import {themeButton} from 'filter_aisim/theme';
 
 /** The full screen button of each simulation, kept when the layout is rendered again. */
 const buttons = new WeakMap();
@@ -55,12 +56,16 @@ const addFullscreen = async(container) => {
         return;
     }
     if (!buttons.has(container)) {
-        const [label, exitLabel] = await getStrings(['fullscreen', 'exitfullscreen']
-            .map((key) => ({key, component: 'filter_aisim'})));
-        buttons.set(container, fullscreenButton({root: container, label, exitLabel,
-            className: 'btn btn-outline-light btn-sm'}));
+        const keys = ['fullscreen', 'exitfullscreen', 'toggletheme', 'theme_light', 'theme_dark', 'theme_contrast'];
+        const [label, exitLabel, themeLabel, light, dark, contrast] = await getStrings(
+            keys.map((key) => ({key, component: 'filter_aisim'})));
+        buttons.set(container, [
+            themeButton({root: container, label: themeLabel, names: {'vs': light, 'vs-dark': dark, 'hc-black': contrast},
+                className: 'btn btn-outline-light btn-sm'}),
+            fullscreenButton({root: container, label, exitLabel, className: 'btn btn-outline-light btn-sm'}),
+        ]);
     }
-    header.append(buttons.get(container));
+    header.append(...buttons.get(container));
 };
 
 /**

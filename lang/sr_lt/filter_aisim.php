@@ -459,3 +459,7 @@ $string['rnn_unrolled_title'] = 'Mreža razvijena kroz vreme (poslednji koraci)'
 $string['rnn_v'] = 'Težina izlaza v';
 $string['rnn_w'] = 'Memorija w';
 $string['rnn_weights'] = 'Težine';
+$string['theme_contrast'] = 'visoki kontrast';
+$string['theme_dark'] = 'tamna';
+$string['theme_light'] = 'svetla';
+$string['toggletheme'] = 'Tema boja';

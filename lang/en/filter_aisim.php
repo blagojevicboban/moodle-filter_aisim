@@ -459,3 +459,7 @@ $string['rnn_unrolled_title'] = 'The network unrolled in time (last steps)';
 $string['rnn_v'] = 'Output weight v';
 $string['rnn_w'] = 'Memory w';
 $string['rnn_weights'] = 'Weights';
+$string['theme_contrast'] = 'high contrast';
+$string['theme_dark'] = 'dark';
+$string['theme_light'] = 'light';
+$string['toggletheme'] = 'Colour theme';

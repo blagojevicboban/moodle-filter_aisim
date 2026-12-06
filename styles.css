@@ -647,3 +647,14 @@ html.aisim-noscroll body {
     margin: 0;
     border-radius: 0;
 }
+
+/* Colour themes (filter_aisim/theme): dark and high contrast turn the colours of the workspace round. */
+[data-aisim][data-labtheme="vs-dark"] {
+    background-color: #fff;
+    filter: invert(0.92) hue-rotate(180deg);
+}
+
+[data-aisim][data-labtheme="hc-black"] {
+    background-color: #fff;
+    filter: invert(1) hue-rotate(180deg) contrast(1.5);
+}

@@ -459,3 +459,7 @@ $string['rnn_unrolled_title'] = 'Sieť rozvinutá v čase (posledné kroky)';
 $string['rnn_v'] = 'Váha výstupu v';
 $string['rnn_w'] = 'Pamäť w';
 $string['rnn_weights'] = 'Váhy';
+$string['theme_contrast'] = 'vysoký kontrast';
+$string['theme_dark'] = 'tmavá';
+$string['theme_light'] = 'svetlá';
+$string['toggletheme'] = 'Farebná téma';

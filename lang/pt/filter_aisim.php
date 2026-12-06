@@ -459,3 +459,7 @@ $string['rnn_unrolled_title'] = 'A rede desdobrada no tempo (últimos passos)';
 $string['rnn_v'] = 'Peso da saída v';
 $string['rnn_w'] = 'Memória w';
 $string['rnn_weights'] = 'Pesos';
+$string['theme_contrast'] = 'alto contraste';
+$string['theme_dark'] = 'escuro';
+$string['theme_light'] = 'claro';
+$string['toggletheme'] = 'Tema de cores';

@@ -23,6 +23,20 @@
 
 import {renderTemplate, whenRendered, selectOptions} from 'filter_aisim/sims/layout';
 
+/**
+ * A small repeatable random generator.
+ *
+ * @param {Number} start Seed
+ * @returns {Function} Returns the next number in [0, 1)
+ */
+const seededRandom = (start) => {
+    let seed = start;
+    return () => {
+        seed = (seed * 9301 + 49297) % 233280;
+        return seed / 233280;
+    };
+};
+
 export class ConfusionMatrixSim {
     /**
      * @param {HTMLElement} container
@@ -111,28 +125,30 @@ export class ConfusionMatrixSim {
         this.samples = [];
         const nNeg = 120;
         const nPos = 40;
+        // A fixed seed per scenario: the student, the teacher and every reload see the same parts.
+        const random = seededRandom({quality: 1, medical: 2, spam: 3}[this.scenarioKey] || 1);
 
         for (let i = 0; i < nNeg; i++) {
-            const p = Math.max(0.01, Math.min(0.99, this.randomGaussian(0.30, 0.14)));
-            this.samples.push({actual: 0, prob: p});
+            const p = Math.max(0.01, Math.min(0.99, this.randomGaussian(random, 0.30, 0.14)));
+            this.samples.push({actual: 0, prob: p, jitter: random() * 8});
         }
 
         for (let i = 0; i < nPos; i++) {
-            const p = Math.max(0.01, Math.min(0.99, this.randomGaussian(0.70, 0.15)));
-            this.samples.push({actual: 1, prob: p});
+            const p = Math.max(0.01, Math.min(0.99, this.randomGaussian(random, 0.70, 0.15)));
+            this.samples.push({actual: 1, prob: p, jitter: random() * 8});
         }
 
         this.computeROCCurve();
     }
 
-    randomGaussian(mean, std) {
+    randomGaussian(random, mean, std) {
         let u = 0;
         let v = 0;
         while (u === 0) {
-            u = Math.random();
+            u = random();
         }
         while (v === 0) {
-            v = Math.random();
+            v = random();
         }
         const num = Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
         return num * std + mean;
@@ -386,7 +402,7 @@ export class ConfusionMatrixSim {
         // Draw individual data dots at bottom.
         for (const s of this.samples) {
             const px = padX + s.prob * graphW;
-            const py = (s.actual === 0 ? h - padY - 8 : h - padY - 18) - (Math.random() * 8);
+            const py = (s.actual === 0 ? h - padY - 8 : h - padY - 18) - s.jitter;
             ctx.fillStyle = s.actual === 1 ? 'rgba(239, 68, 68, 0.6)' : 'rgba(37, 99, 235, 0.6)';
             ctx.beginPath();
             ctx.arc(px, py, 2.5, 0, Math.PI * 2);

@@ -60,4 +60,22 @@ final class text_filter_test extends \advanced_testcase {
         $this->assertSame($text, $filtered);
         $this->assertStringContainsString('filter_aisim/viewer', $js);
     }
+
+    /**
+     * Filtering multiple blocks on the same page schedules the viewer AMD module only once.
+     */
+    public function test_multiple_blocks_deduplicate_viewer_call(): void {
+        global $PAGE;
+        $this->resetAfterTest();
+        $PAGE = new \moodle_page();
+        $PAGE->set_url('/');
+        $PAGE->set_context(\context_system::instance());
+        $filter = new text_filter(\context_system::instance(), []);
+        $filter->filter('<div data-aisim="regression"></div>');
+        $once = substr_count($PAGE->requires->get_end_code(), 'filter_aisim/viewer');
+        $filter->filter('<div data-aisim="kmeans"></div>');
+        $twice = substr_count($PAGE->requires->get_end_code(), 'filter_aisim/viewer');
+        $this->assertGreaterThan(0, $once);
+        $this->assertSame($once, $twice);
+    }
 }

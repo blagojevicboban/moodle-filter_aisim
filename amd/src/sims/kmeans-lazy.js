@@ -1,0 +1,591 @@
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+
+/**
+ * K-Means Clustering interactive simulation engine.
+ *
+ * @module filter_aisim/sims/kmeans-lazy
+ * @copyright 2026 Boban Blagojević
+ * @license http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
+import {renderTemplate, whenRendered, selectOptions} from 'filter_aisim/sims/layout-lazy';
+
+/**
+ * Find the center closest to a point (squared Euclidean distance).
+ *
+ * @param {Object} p Point with x and y
+ * @param {Array} centers Centers with x and y
+ * @returns {Object} {index, dist} of the closest center
+ */
+const nearestCenter = (p, centers) => {
+    let index = 0;
+    let dist = Infinity;
+    centers.forEach((c, j) => {
+        const d = Math.pow(p.x - c.x, 2) + Math.pow(p.y - c.y, 2);
+        if (d < dist) {
+            dist = d;
+            index = j;
+        }
+    });
+    return {index, dist};
+};
+
+export class KMeansSim {
+    /**
+     * @param {HTMLElement} container
+     * @param {Object} options
+     */
+    constructor(container, options = {}) {
+        this.container = container;
+        this.strings = options.strings || {};
+
+        this.t = {
+            title: this.str('km_title'),
+            badge: this.str('km_badge'),
+            kLabel: this.str('km_k_label'),
+            datasetLabel: this.str('km_dataset_label'),
+            stepBtn: this.str('km_step_btn'),
+            runBtn: this.str('km_run_btn'),
+            pauseBtn: this.str('km_pause_btn'),
+            reseedBtn: this.str('km_reseed_btn'),
+            resetBtn: this.str('km_reset_btn'),
+            iteration: this.str('km_iteration'),
+            phaseAssign: this.str('km_phase_assign'),
+            phaseUpdate: this.str('km_phase_update'),
+            convergedMsg: this.str('km_converged_msg'),
+            inertiaLabel: this.str('km_inertia_label'),
+            elbowTitle: this.str('km_elbow_title'),
+            addPointNotice: this.str('km_add_point_notice'),
+            adviceLowK: this.str('km_advice_low_k'),
+            adviceElbow: this.str('km_advice_elbow'),
+            adviceHighK: this.str('km_advice_high_k'),
+            datasets: {
+                blobs3: this.str('km_datasets_blobs3'),
+                blobs4: this.str('km_datasets_blobs4'),
+                uniform: this.str('km_datasets_uniform')
+            }
+        };
+
+        this.k = parseInt(options.k, 10) || 3;
+        this.datasetKey = options.dataset || 'blobs3';
+        this.iteration = 0;
+        this.phase = 'assign'; // 'assign' or 'update'
+        this.isRunning = false;
+        this.timer = null;
+        this.isConverged = false;
+        this.onChange = options.onChange || null;
+        this.readonly = !!options.readonly;
+
+        this.colors = ['#2563eb', '#dc2626', '#16a34a', '#d97706', '#7c3aed', '#0891b2'];
+
+        this.initData();
+        whenRendered(this.renderLayout(), () => {
+            this.bindEvents();
+            this.update();
+        });
+    }
+
+    /**
+     * A UI text from the filter_aisim language strings, with {$a} or {$a->name} filled in.
+     *
+     * @param {String} key String identifier
+     * @param {*} [a] Value, or object of named values, for the placeholders
+     * @returns {String}
+     */
+    str(key, a) {
+        const text = this.strings[key];
+        if (text === undefined) {
+            return '[[' + key + ']]';
+        }
+        return text.replace(/\{\$a(?:->(\w+))?\}/g, (m, name) => String(name ? a[name] : a));
+    }
+
+    initData() {
+        this.points = [];
+        this.centroids = [];
+        this.iteration = 0;
+        this.phase = 'assign';
+        this.isConverged = false;
+
+        let seed = 77;
+        const rand = () => {
+            seed = (seed * 9301 + 49297) % 233280;
+            return (seed / 233280) * 2 - 1;
+        };
+
+        if (this.datasetKey === 'blobs3') {
+            const centers = [
+                {x: -1.0, y: 0.9},
+                {x: 1.0, y: 0.8},
+                {x: 0.0, y: -1.0}
+            ];
+            for (const c of centers) {
+                for (let i = 0; i < 22; i++) {
+                    this.points.push({
+                        x: c.x + rand() * 0.45,
+                        y: c.y + rand() * 0.45,
+                        cluster: -1
+                    });
+                }
+            }
+        } else if (this.datasetKey === 'blobs4') {
+            const centers = [
+                {x: -1.1, y: 1.0},
+                {x: 1.1, y: 1.0},
+                {x: -1.0, y: -0.9},
+                {x: 1.0, y: -0.9}
+            ];
+            for (const c of centers) {
+                for (let i = 0; i < 16; i++) {
+                    this.points.push({
+                        x: c.x + rand() * 0.4,
+                        y: c.y + rand() * 0.4,
+                        cluster: -1
+                    });
+                }
+            }
+        } else {
+            for (let i = 0; i < 65; i++) {
+                this.points.push({
+                    x: rand() * 1.6,
+                    y: rand() * 1.6,
+                    cluster: -1
+                });
+            }
+        }
+
+        this.initCentroids();
+        this.computeElbowPoints();
+    }
+
+    initCentroids() {
+        this.centroids = [];
+        for (let i = 0; i < this.k; i++) {
+            // Pick random existing points as initial centroids.
+            const idx = Math.floor(Math.random() * this.points.length);
+            const p = this.points[idx] || {x: (Math.random() - 0.5) * 2, y: (Math.random() - 0.5) * 2};
+            this.centroids.push({x: p.x, y: p.y, prevX: p.x, prevY: p.y});
+        }
+        this.isConverged = false;
+        this.iteration = 0;
+        this.phase = 'assign';
+    }
+
+    async renderLayout() {
+        const context = {
+            t: {
+                ...this.t,
+                state: this.str('km_state'),
+                phase: this.str('km_phase'),
+                inertiaAxis: this.str('km_inertia_axis'),
+            },
+            datasets: selectOptions(['blobs3', 'blobs4', 'uniform'].map((k) => [k, this.t.datasets[k]]), this.datasetKey),
+            k: this.k,
+        };
+        await renderTemplate(this.container, 'kmeans', context);
+        this.canvas = this.container.querySelector('#aisim-km-canvas');
+        this.elbowCanvas = this.container.querySelector('#aisim-km-elbow-canvas');
+        this.ctx = this.canvas.getContext('2d');
+        this.elbowCtx = this.elbowCanvas.getContext('2d');
+        this.setupDPI();
+    }
+
+    setupDPI() {
+        const dpr = window.devicePixelRatio || 1;
+        const rect = this.canvas.getBoundingClientRect();
+        this.canvas.width = (rect.width || 540) * dpr;
+        this.canvas.height = (rect.height || 320) * dpr;
+        this.ctx.scale(dpr, dpr);
+        this.canvasWidth = rect.width || 540;
+        this.canvasHeight = rect.height || 320;
+
+        const eRect = this.elbowCanvas.getBoundingClientRect();
+        this.elbowCanvas.width = (eRect.width || 280) * dpr;
+        this.elbowCanvas.height = (eRect.height || 120) * dpr;
+        this.elbowCtx.scale(dpr, dpr);
+        this.elbowWidth = eRect.width || 280;
+        this.elbowHeight = eRect.height || 120;
+    }
+
+    bindEvents() {
+        const btnRun = this.container.querySelector('#aisim-km-btn-run');
+        const btnStep = this.container.querySelector('#aisim-km-btn-step');
+        const btnReseed = this.container.querySelector('#aisim-km-btn-reseed');
+        const btnReset = this.container.querySelector('#aisim-km-btn-reset');
+        const sliderK = this.container.querySelector('#slider-km-k');
+        const selDataset = this.container.querySelector('#aisim-km-dataset');
+
+        if (this.readonly) {
+            if (btnRun) {
+                btnRun.disabled = true;
+            }
+            if (btnStep) {
+                btnStep.disabled = true;
+            }
+            if (btnReseed) {
+                btnReseed.disabled = true;
+            }
+            if (btnReset) {
+                btnReset.disabled = true;
+            }
+            if (sliderK) {
+                sliderK.disabled = true;
+            }
+            if (selDataset) {
+                selDataset.disabled = true;
+            }
+            return;
+        }
+
+        btnRun.addEventListener('click', () => {
+            if (this.isRunning) {
+                this.pause();
+            } else {
+                this.run();
+            }
+        });
+
+        btnStep.addEventListener('click', () => {
+            this.pause();
+            this.step();
+        });
+
+        btnReseed.addEventListener('click', () => {
+            this.pause();
+            this.initCentroids();
+            this.update();
+        });
+
+        btnReset.addEventListener('click', () => {
+            this.pause();
+            this.initData();
+            this.update();
+        });
+
+        sliderK.addEventListener('input', (e) => {
+            this.pause();
+            this.k = parseInt(e.target.value, 10);
+            this.container.querySelector('#val-km-k').textContent = this.k;
+            this.initCentroids();
+            this.update();
+        });
+
+        selDataset.addEventListener('change', (e) => {
+            this.pause();
+            this.datasetKey = e.target.value;
+            this.initData();
+            this.update();
+        });
+
+        this.canvas.addEventListener('click', (e) => {
+            const rect = this.canvas.getBoundingClientRect();
+            const clickX = e.clientX - rect.left;
+            const clickY = e.clientY - rect.top;
+
+            const x = -2.0 + (clickX / this.canvasWidth) * 4.0;
+            const y = 2.0 - (clickY / this.canvasHeight) * 4.0;
+            this.points.push({x, y, cluster: -1});
+            this.computeElbowPoints();
+            this.update();
+        });
+
+        window.addEventListener('resize', () => {
+            this.setupDPI();
+            this.update();
+        });
+    }
+
+    toPx(x, y) {
+        const px = ((x - (-2.0)) / 4.0) * this.canvasWidth;
+        const py = this.canvasHeight - ((y - (-2.0)) / 4.0) * this.canvasHeight;
+        return {px, py};
+    }
+
+    step() {
+        if (this.isConverged) {
+            this.pause();
+            return;
+        }
+
+        if (this.phase === 'assign') {
+            // Assign each point to closest centroid.
+            for (const pt of this.points) {
+                pt.cluster = nearestCenter(pt, this.centroids).index;
+            }
+
+            this.phase = 'update';
+            this.container.querySelector('#val-km-phase').textContent = this.t.phaseUpdate;
+        } else {
+            // Update step: move centroids to cluster mean.
+            let maxShift = 0;
+            for (let j = 0; j < this.centroids.length; j++) {
+                const c = this.centroids[j];
+                const members = this.points.filter(p => p.cluster === j);
+                if (members.length > 0) {
+                    const sumX = members.reduce((acc, p) => acc + p.x, 0);
+                    const sumY = members.reduce((acc, p) => acc + p.y, 0);
+                    const newX = sumX / members.length;
+                    const newY = sumY / members.length;
+                    const shift = Math.hypot(newX - c.x, newY - c.y);
+                    if (shift > maxShift) {
+                        maxShift = shift;
+                    }
+                    c.prevX = c.x;
+                    c.prevY = c.y;
+                    c.x = newX;
+                    c.y = newY;
+                }
+            }
+
+            this.iteration++;
+            this.container.querySelector('#val-km-iter').textContent = this.iteration;
+
+            if (maxShift < 0.002) {
+                this.isConverged = true;
+                this.pause();
+                this.container.querySelector('#val-km-phase').textContent = this.t.convergedMsg;
+                const statBar = this.container.querySelector('#aisim-km-status');
+                statBar.className = 'aisim-status-bar converged';
+                statBar.textContent = this.t.convergedMsg;
+            } else {
+                this.phase = 'assign';
+                this.container.querySelector('#val-km-phase').textContent = this.t.phaseAssign;
+            }
+        }
+
+        this.update();
+    }
+
+    run() {
+        this.isRunning = true;
+        this.container.querySelector('#aisim-km-btn-run').textContent = this.t.pauseBtn;
+        this.timer = setInterval(() => {
+            this.step();
+        }, 350);
+    }
+
+    pause() {
+        this.isRunning = false;
+        if (this.timer) {
+            clearInterval(this.timer);
+            this.timer = null;
+        }
+        const btn = this.container.querySelector('#aisim-km-btn-run');
+        if (btn) {
+            btn.textContent = this.t.runBtn;
+        }
+    }
+
+    calcInertia() {
+        let inertia = 0;
+        for (const pt of this.points) {
+            if (pt.cluster >= 0 && pt.cluster < this.centroids.length) {
+                const c = this.centroids[pt.cluster];
+                inertia += Math.pow(pt.x - c.x, 2) + Math.pow(pt.y - c.y, 2);
+            }
+        }
+        return inertia;
+    }
+
+    computeElbowPoints() {
+        this.elbowCurve = [];
+        // Approximate K-means clustering for K=1..6 to compute WCSS elbow curve.
+        for (let kVal = 1; kVal <= 6; kVal++) {
+            let centers = [];
+            for (let i = 0; i < kVal; i++) {
+                const pt = this.points[Math.floor((i / kVal) * this.points.length)] || {x: 0, y: 0};
+                centers.push({x: pt.x, y: pt.y});
+            }
+
+            for (let iter = 0; iter < 6; iter++) {
+                const groups = Array.from({length: kVal}, () => []);
+                for (const p of this.points) {
+                    groups[nearestCenter(p, centers).index].push(p);
+                }
+                for (let j = 0; j < kVal; j++) {
+                    if (groups[j].length > 0) {
+                        centers[j].x = groups[j].reduce((acc, p) => acc + p.x, 0) / groups[j].length;
+                        centers[j].y = groups[j].reduce((acc, p) => acc + p.y, 0) / groups[j].length;
+                    }
+                }
+            }
+
+            let wcss = 0;
+            for (const p of this.points) {
+                wcss += nearestCenter(p, centers).dist;
+            }
+            this.elbowCurve.push({k: kVal, wcss});
+        }
+    }
+
+    update() {
+        const inertia = this.calcInertia();
+        this.container.querySelector('#val-km-inertia').textContent = inertia.toFixed(2);
+
+        const adviceBox = this.container.querySelector('#aisim-km-advice');
+        if (this.k < 3) {
+            adviceBox.textContent = this.t.adviceLowK;
+        } else if (this.k === 3 || this.k === 4) {
+            adviceBox.textContent = this.t.adviceElbow;
+        } else {
+            adviceBox.textContent = this.t.adviceHighK;
+        }
+
+        this.draw();
+        this.drawElbow();
+
+        if (typeof this.onChange === 'function') {
+            this.onChange({
+                simtype: 'kmeans',
+                parameters: {
+                    k: this.k,
+                    dataset: this.datasetKey,
+                    iterations: this.iteration
+                },
+                metrics: {
+                    wcss: Math.round(inertia * 100) / 100,
+                    converged: this.isConverged
+                }
+            });
+        }
+    }
+
+    draw() {
+        const ctx = this.ctx;
+        const w = this.canvasWidth;
+        const h = this.canvasHeight;
+        ctx.clearRect(0, 0, w, h);
+
+        // Draw connecting assignment lines.
+        if (this.phase === 'update' || this.isConverged) {
+            ctx.lineWidth = 1;
+            for (const pt of this.points) {
+                if (pt.cluster >= 0 && pt.cluster < this.centroids.length) {
+                    const c = this.centroids[pt.cluster];
+                    const pPx = this.toPx(pt.x, pt.y);
+                    const cPx = this.toPx(c.x, c.y);
+                    ctx.strokeStyle = this.colors[pt.cluster % this.colors.length] + '33';
+                    ctx.beginPath();
+                    ctx.moveTo(pPx.px, pPx.py);
+                    ctx.lineTo(cPx.px, cPx.py);
+                    ctx.stroke();
+                }
+            }
+        }
+
+        // Draw points.
+        for (const pt of this.points) {
+            const {px, py} = this.toPx(pt.x, pt.y);
+            const color = pt.cluster >= 0 ? this.colors[pt.cluster % this.colors.length] : '#94a3b8';
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.arc(px, py, 4.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+        }
+
+        // Draw centroids as glowing crosshair stars.
+        for (let j = 0; j < this.centroids.length; j++) {
+            const c = this.centroids[j];
+            const {px, py} = this.toPx(c.x, c.y);
+            const color = this.colors[j % this.colors.length];
+
+            // Outer pulse circle.
+            ctx.fillStyle = color + '2a';
+            ctx.beginPath();
+            ctx.arc(px, py, 14, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Centroid body.
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.arc(px, py, 8, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+
+            // Crosshair inner mark.
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(px - 4, py);
+            ctx.lineTo(px + 4, py);
+            ctx.moveTo(px, py - 4);
+            ctx.lineTo(px, py + 4);
+            ctx.stroke();
+        }
+    }
+
+    drawElbow() {
+        const ctx = this.elbowCtx;
+        const w = this.elbowWidth;
+        const h = this.elbowHeight;
+        ctx.clearRect(0, 0, w, h);
+
+        if (!this.elbowCurve || this.elbowCurve.length === 0) {
+            return;
+        }
+
+        const pad = 20;
+        const gw = w - 2 * pad;
+        const gh = h - 2 * pad;
+        const maxWcss = Math.max(...this.elbowCurve.map(e => e.wcss), 1);
+
+        // Draw elbow curve line.
+        ctx.strokeStyle = '#7c3aed';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let i = 0; i < this.elbowCurve.length; i++) {
+            const item = this.elbowCurve[i];
+            const px = pad + (i / (this.elbowCurve.length - 1)) * gw;
+            const py = (h - pad) - (item.wcss / maxWcss) * gh;
+            if (i === 0) {
+                ctx.moveTo(px, py);
+            } else {
+                ctx.lineTo(px, py);
+            }
+        }
+        ctx.stroke();
+
+        // Draw dots on elbow points.
+        for (let i = 0; i < this.elbowCurve.length; i++) {
+            const item = this.elbowCurve[i];
+            const px = pad + (i / (this.elbowCurve.length - 1)) * gw;
+            const py = (h - pad) - (item.wcss / maxWcss) * gh;
+            const isSelected = item.k === this.k;
+
+            ctx.fillStyle = isSelected ? '#ef4444' : '#7c3aed';
+            ctx.beginPath();
+            ctx.arc(px, py, isSelected ? 5.5 : 3, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+        }
+    }
+}
+
+/** Identifiers of the filter_aisim language strings the simulation uses. */
+KMeansSim.STRINGS = [
+    'km_title', 'km_badge', 'km_k_label', 'km_dataset_label', 'km_step_btn', 'km_run_btn', 'km_pause_btn',
+    'km_reseed_btn', 'km_reset_btn', 'km_iteration', 'km_phase_assign', 'km_phase_update', 'km_converged_msg',
+    'km_inertia_label', 'km_elbow_title', 'km_add_point_notice', 'km_advice_low_k', 'km_advice_elbow',
+    'km_advice_high_k', 'km_datasets_blobs3', 'km_datasets_blobs4', 'km_datasets_uniform', 'km_state', 'km_phase',
+    'km_inertia_axis'
+];

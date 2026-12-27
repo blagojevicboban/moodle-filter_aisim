@@ -31,6 +31,9 @@ namespace filter_aisim;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class text_filter extends \core_filters\text_filter {
+    /** @var \WeakMap|null Tracks pages where the viewer AMD module has already been scheduled. */
+    private static ?\WeakMap $loadedpages = null;
+
     /**
      * Load the viewer AMD module when text contains an interactive AI simulation.
      *
@@ -43,7 +46,27 @@ class text_filter extends \core_filters\text_filter {
         if (!is_string($text) || strpos($text, 'data-aisim') === false) {
             return $text;
         }
-        $PAGE->requires->js_call_amd('filter_aisim/viewer', 'init');
+        if (self::$loadedpages === null) {
+            self::$loadedpages = new \WeakMap();
+        }
+        if (!isset(self::$loadedpages[$PAGE])) {
+            self::$loadedpages[$PAGE] = true;
+            $context = $PAGE->context;
+            $work = [
+                'contextid' => $context->id,
+                'share' => false,
+                'view' => false,
+                'broadcast' => false,
+                'follow' => false,
+            ];
+            if (isloggedin() && !isguestuser() && $context->get_course_context(false)) {
+                $work['share'] = has_capability('filter/aisim:sharework', $context);
+                $work['view'] = has_capability('filter/aisim:viewclasswork', $context);
+                $work['broadcast'] = has_capability('filter/aisim:broadcast', $context);
+                $work['follow'] = !$work['broadcast'];
+            }
+            $PAGE->requires->js_call_amd('filter_aisim/viewer', 'init', [$work]);
+        }
         return $text;
     }
 }

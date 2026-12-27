@@ -5,6 +5,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-12-27
+
+### Added
+- **Class view, Follow the teacher and Restore original** (`filter_aisim_work` and `filter_aisim_live` tables, 5 web services, capabilities, scheduled cleanup, Privacy API export/deletion, `classlive-lazy.js`, and PHPUnit tests in `tests/external/classlive_test.php`).
+- Shared lazy simulation registry (`filter_aisim/registry-lazy`) used by `filter_aisim`, `qtype_aisim` and `assignsubmission_aisim`, dynamically loading only the requested simulation engine (`sims/*-lazy.js`).
+- WCAG/ARIA enhancements in `sims/layout-lazy.js` (`role="status"` / `aria-live="polite"`, `role="img"` + `aria-label` on canvases, `label[for]` and `aria-valuetext` on range sliders, accessible names on selects) and `:focus-visible` outlines in `styles.css`.
+- Native CSS-variable dark and high-contrast themes (`vs-dark`, `hc-black`) without `filter: invert(...)` distortion.
+- Node.js unit tests (`tests/registry.test.mjs`) in CI and PHPUnit test for `filter_aisim\privacy\provider`.
+
+### Changed
+- Moved all 13 simulation engines, `layout`, `fullscreen`, `theme`, `strings`, `classlive` and `viewer` implementation to `-lazy.js` modules behind a thin `viewer.js` entry point (reducing `filter_aisim` non-lazy `first.js` footprint from 165.5 KB to 1.3 KB).
+
+### Fixed
+- Dark and high-contrast colour themes (`vs-dark`, `hc-black`) now also apply inside `qtype_aisim` (`.qtype_aisim_container`) and `assignsubmission_aisim` (`.assignsubmission_aisim_container`) containers.
+- Deduplicated `js_call_amd('filter_aisim/viewer', 'init')` per page request in `text_filter::filter()` using a `WeakMap`.
+
 ## [1.0.2] - 2026-12-22
 
 ### Fixed

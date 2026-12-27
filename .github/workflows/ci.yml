@@ -85,6 +85,10 @@ jobs:
         if: ${{ !cancelled() }}
         run: moodle-plugin-ci validate
 
+      - name: Check upgrade savepoints
+        if: ${{ !cancelled() }}
+        run: moodle-plugin-ci savepoints
+
       - name: Mustache Lint
         if: ${{ !cancelled() }}
         run: moodle-plugin-ci mustache
@@ -92,6 +96,11 @@ jobs:
       - name: Grunt
         if: ${{ !cancelled() }}
         run: moodle-plugin-ci grunt --max-lint-warnings 0
+
+      - name: Node.js unit tests
+        if: ${{ !cancelled() }}
+        run: node --import ./tests/register.mjs --test "tests/*.test.mjs"
+        working-directory: plugin
 
       - name: PHPUnit tests
         if: ${{ !cancelled() }}

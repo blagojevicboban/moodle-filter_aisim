@@ -66,18 +66,27 @@ const restoreOptions = (mounted, json) => {
 const mountOne = async(el, work) => {
     const listeners = [];
     let currentState = '';
-    let suppress = false;
+    let generation = 0;
 
-    const handleChange = (state) => {
-        const json = JSON.stringify(state);
-        currentState = json;
-        if (suppress) {
-            return;
-        }
-        listeners.forEach((fn) => fn(json));
+    // The change handler of one engine. The layout is rendered asynchronously and every engine reports its state once when
+    // it is drawn; that is not a change of the user, so it is skipped. An engine that was replaced is not heard any more.
+    const changeHandler = () => {
+        const mine = ++generation;
+        let drawn = false;
+        return (state) => {
+            if (mine !== generation) {
+                return;
+            }
+            if (!drawn) {
+                drawn = true;
+                return;
+            }
+            currentState = JSON.stringify(state);
+            listeners.forEach((fn) => fn(currentState));
+        };
     };
 
-    const mounted = await mountElement(el, {onChange: handleChange});
+    const mounted = await mountElement(el, {onChange: changeHandler()});
     if (!mounted) {
         return;
     }
@@ -87,10 +96,10 @@ const mountOne = async(el, work) => {
         return;
     }
 
-    if (!currentState) {
-        currentState = JSON.stringify({simtype: mounted.key, parameters: mounted.baseOptions});
-    }
-    const original = currentState;
+    // The start comes from the attributes of the element, so it is the same for the teacher and the students.
+    const original = JSON.stringify({simtype: mounted.key, parameters: mounted.baseOptions});
+    currentState = currentState || original;
+    let engine = mounted.engine;
     const {attach} = await import('filter_aisim/classlive-lazy');
     await attach({
         adapter: {
@@ -99,14 +108,18 @@ const mountOne = async(el, work) => {
             original,
             getState: () => currentState,
             setState: (json) => {
-                suppress = true;
+                // A running training of the old engine must not go on in the new layout.
+                if (engine.stop) {
+                    engine.stop();
+                } else if (engine.pause) {
+                    engine.pause();
+                }
                 currentState = json;
-                new mounted.Engine(el, {
+                engine = new mounted.Engine(el, {
                     ...restoreOptions(mounted, json),
-                    onChange: handleChange,
+                    onChange: changeHandler(),
                     strings: mounted.strings,
                 });
-                suppress = false;
             },
             onChange: (fn) => {
                 listeners.push(fn);

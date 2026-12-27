@@ -25,7 +25,7 @@
 namespace filter_aisim\external;
 
 use context_course;
-use external_api;
+use core_external\external_api;
 
 /**
  * Unit tests for save_work, get_my_work, get_class_work and live web services.
@@ -48,6 +48,7 @@ final class classlive_test extends \advanced_testcase {
         $course = $this->getDataGenerator()->create_course();
         $teacher = $this->getDataGenerator()->create_and_enrol($course, 'editingteacher');
         $student = $this->getDataGenerator()->create_and_enrol($course, 'student');
+        $idle = $this->getDataGenerator()->create_and_enrol($course, 'student');
         $context = context_course::instance($course->id);
         $workkey = str_repeat('a', 64);
         $state = json_encode(['simtype' => 'regression', 'parameters' => ['degree' => 4, 'lambda' => 0.05]]);
@@ -76,6 +77,8 @@ final class classlive_test extends \advanced_testcase {
         $this->assertCount(1, $class['copies']);
         $this->assertSame((int) $student->id, (int) $class['copies'][0]['userid']);
         $this->assertSame($state, $class['copies'][0]['state']);
+        // The student without a copy is listed as not started; the teacher is not.
+        $this->assertSame([(int) $idle->id], array_column($class['notstarted'], 'userid'));
 
         // Student restores original (empty state deletes the copy).
         $this->setUser($student);

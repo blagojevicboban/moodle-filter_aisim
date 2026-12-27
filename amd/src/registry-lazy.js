@@ -358,7 +358,7 @@ export const buildOptions = (simType, config = {}, saved = null, extra = {}) => 
  *
  * @param {HTMLElement} el
  * @param {Object} [extra] Optional extra options (e.g. {onChange})
- * @returns {Promise<{key: string, spec: Object, Engine: Function, strings: Object, baseOptions: Object}|null>}
+ * @returns {Promise<Object|null>} {key, spec, Engine, engine, strings, baseOptions}
  */
 export const mountElement = async(el, extra = {}) => {
     const resolved = resolveAlias(el.getAttribute('data-aisim'));
@@ -372,8 +372,8 @@ export const mountElement = async(el, extra = {}) => {
         ...spec.fromElement(el, resolved.defaults),
         readonly: attr(el, 'readonly', '0') === '1',
     };
-    new Engine(el, {...baseOptions, ...extra, strings});
-    return {key: resolved.key, spec, Engine, strings, baseOptions};
+    const engine = new Engine(el, {...baseOptions, ...extra, strings});
+    return {key: resolved.key, spec, Engine, engine, strings, baseOptions};
 };
 
 /**

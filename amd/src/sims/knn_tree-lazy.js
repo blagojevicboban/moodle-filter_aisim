@@ -22,6 +22,7 @@
  */
 
 import {renderTemplate, whenRendered, selectOptions} from 'filter_aisim/sims/layout-lazy';
+import {redrawOnTheme, themedContext} from 'filter_aisim/canvas-lazy';
 
 export class KnnTreeSim {
     /**
@@ -68,6 +69,7 @@ export class KnnTreeSim {
         this.initData();
         whenRendered(this.renderLayout(), () => {
             this.bindEvents();
+            redrawOnTheme(this.container, () => this.draw());
             this.update();
         });
     }
@@ -153,7 +155,7 @@ export class KnnTreeSim {
         };
         await renderTemplate(this.container, 'knn_tree', context);
         this.canvas = this.container.querySelector('#aisim-kt-canvas');
-        this.ctx = this.canvas.getContext('2d');
+        this.ctx = themedContext(this.canvas);
         this.setupDPI();
     }
 

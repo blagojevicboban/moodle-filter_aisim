@@ -22,6 +22,7 @@
  */
 
 import {renderTemplate, whenRendered, selectOptions} from 'filter_aisim/sims/layout-lazy';
+import {redrawOnTheme, themedContext} from 'filter_aisim/canvas-lazy';
 
 export class GradientDescentSim {
     /**
@@ -113,6 +114,7 @@ export class GradientDescentSim {
 
         whenRendered(this.renderLayout(), () => {
             this.bindEvents();
+            redrawOnTheme(this.container, () => this.draw());
             this.reset();
         });
     }
@@ -147,8 +149,8 @@ export class GradientDescentSim {
         await renderTemplate(this.container, 'gradient_descent', context);
         this.canvas = this.container.querySelector('#aisim-main-canvas');
         this.miniCanvas = this.container.querySelector('#aisim-mini-canvas');
-        this.ctx = this.canvas.getContext('2d');
-        this.miniCtx = this.miniCanvas.getContext('2d');
+        this.ctx = themedContext(this.canvas);
+        this.miniCtx = themedContext(this.miniCanvas);
         this.setupDPI();
     }
 

@@ -111,7 +111,7 @@
                                 <span class="aisim-dot aisim-dot-pos"></span> {{t.testPts}}
                             </span>
                             <span class="aisim-legend-item">
-                                <span class="aisim-line-th" style="background:#2563eb; height:3px;"></span>
+                                <span class="aisim-line-th aisim-line-thick aisim-line-blue"></span>
                                 {{t.polyCurve}}
                             </span>
                         </div>
@@ -133,7 +133,7 @@
                         <input type="range" class="aisim-slider" id="aisim-reg-lambda"
                                min="0.0" max="0.5" step="0.01" value="{{lambda}}">
                     </div>
-                    <div style="font-size:0.78rem; color:#64748b; line-height:1.4;">
+                    <div class="aisim-note">
                         {{t.regHint}}
                     </div>
                 </div>
@@ -141,11 +141,11 @@
                 <div class="aisim-card">
                     <div class="aisim-card-title">{{t.errorTitle}}</div>
                     <div class="aisim-stat-row">
-                        <span style="color:#2563eb; font-weight:600;">{{t.trainError}}</span>
+                        <span class="aisim-ink-blue font-weight-bold fw-bold">{{t.trainError}}</span>
                         <span class="aisim-stat-val" id="val-train-mse">0.000</span>
                     </div>
                     <div class="aisim-stat-row">
-                        <span style="color:#ef4444; font-weight:600;">{{t.testError}}</span>
+                        <span class="aisim-ink-red font-weight-bold fw-bold">{{t.testError}}</span>
                         <span class="aisim-stat-val" id="val-test-mse">0.000</span>
                     </div>
                 </div>
@@ -153,11 +153,10 @@
                 <div class="aisim-card">
                     <div class="aisim-card-title">{{t.complexityPlotTitle}}</div>
                     <canvas class="aisim-mini-chart" id="aisim-reg-u-canvas"></canvas>
-                    <div class="aisim-u-legend"
-                         style="display:flex; justify-content:space-between; font-size:0.75rem; color:#64748b;">
+                    <div class="aisim-u-legend">
                         <span>{{t.degreeAxis}}</span>
-                        <span style="color:#2563eb;">■ {{t.trainShort}}</span>
-                        <span style="color:#ef4444;">■ {{t.testShort}}</span>
+                        <span class="aisim-ink-blue">■ {{t.trainShort}}</span>
+                        <span class="aisim-ink-red">■ {{t.testShort}}</span>
                         <span>9</span>
                     </div>
                 </div>

@@ -2,13 +2,13 @@
 .aisim-container {
     max-width: 980px;
     margin: 1.5rem auto;
-    background: #fff;
-    border: 1px solid #e2e8f0;
+    background: var(--aisim-bg, #fff);
+    border: 1px solid var(--aisim-border, #e2e8f0);
     border-radius: 12px;
     box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
     overflow: hidden;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    color: #1e293b;
+    color: var(--aisim-text, #1e293b);
 }
 
 .aisim-header {
@@ -74,8 +74,8 @@
 }
 
 .aisim-canvas-box {
-    background: #f8fafc;
-    border: 1px solid #cbd5e1;
+    background: var(--aisim-card, #f8fafc);
+    border: 1px solid var(--aisim-border, #cbd5e1);
     border-radius: 8px;
     position: relative;
     display: flex;
@@ -90,9 +90,9 @@
     align-items: center;
     font-size: 0.85rem;
     font-weight: 600;
-    color: #475569;
+    color: var(--aisim-muted, #475569);
     padding: 4px 8px 8px;
-    border-bottom: 1px solid #e2e8f0;
+    border-bottom: 1px solid var(--aisim-border, #e2e8f0);
     flex-wrap: wrap;
     gap: 8px;
 }
@@ -115,15 +115,15 @@
     display: inline-block;
 }
 .aisim-dot-neg {
-    background: #2563eb;
+    background: var(--aisim-blue, #2563eb);
 }
 .aisim-dot-pos {
-    background: #ef4444;
+    background: var(--aisim-red, #ef4444);
 }
 .aisim-line-th {
     width: 14px;
     height: 2px;
-    background: #0f172a;
+    background: var(--aisim-text, #0f172a);
     display: inline-block;
 }
 
@@ -148,8 +148,8 @@
 }
 
 .aisim-card {
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
+    background: var(--aisim-card, #f8fafc);
+    border: 1px solid var(--aisim-border, #e2e8f0);
     border-radius: 8px;
     padding: 0.85rem;
 }
@@ -157,7 +157,7 @@
 .aisim-card-title {
     font-size: 0.85rem;
     font-weight: 700;
-    color: #475569;
+    color: var(--aisim-muted, #475569);
     text-transform: uppercase;
     letter-spacing: 0.05em;
     margin-bottom: 0.6rem;
@@ -181,7 +181,7 @@
     align-items: center;
     padding: 4px 0;
     font-size: 0.9rem;
-    border-bottom: 1px dashed #e2e8f0;
+    border-bottom: 1px dashed var(--aisim-border, #e2e8f0);
 }
 .aisim-stat-row:last-child {
     border-bottom: none;
@@ -189,7 +189,7 @@
 .aisim-stat-val {
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     font-weight: 700;
-    color: #0284c7;
+    color: var(--aisim-value, #0369a1);
 }
 
 .aisim-controls {
@@ -223,19 +223,19 @@
 }
 
 .aisim-btn-secondary {
-    background: #e2e8f0;
-    color: #1e293b;
+    background: var(--aisim-button, #e2e8f0);
+    color: var(--aisim-text, #1e293b);
 }
 .aisim-btn-secondary:hover {
-    background: #cbd5e1;
+    background: var(--aisim-button-hover, #cbd5e1);
 }
 
 .aisim-btn-danger {
-    background: #fee2e2;
-    color: #dc2626;
+    background: var(--aisim-red-bg, #fee2e2);
+    color: var(--aisim-red-text, #b91c1c);
 }
 .aisim-btn-danger:hover {
-    background: #fecaca;
+    background: var(--aisim-red-hover, #fecaca);
 }
 
 .aisim-slider-group {
@@ -247,7 +247,7 @@
 .aisim-slider-group label {
     font-size: 0.85rem;
     font-weight: 600;
-    color: #334155;
+    color: var(--aisim-muted, #334155);
     display: flex;
     justify-content: space-between;
 }
@@ -258,8 +258,8 @@
 
 /* Prominent Threshold Slider Card */
 .aisim-slider-card {
-    background: #f8fafc;
-    border: 1px solid #cbd5e1;
+    background: var(--aisim-card, #f8fafc);
+    border: 1px solid var(--aisim-border, #cbd5e1);
     border-radius: 8px;
     padding: 0.85rem 1.25rem;
     display: flex;
@@ -271,7 +271,7 @@
     justify-content: space-between;
     align-items: center;
     font-size: 0.92rem;
-    color: #0f172a;
+    color: var(--aisim-text, #0f172a);
 }
 .aisim-th-pill {
     background: #0f172a;
@@ -284,12 +284,12 @@
 }
 .aisim-th-sub {
     font-size: 0.8rem;
-    color: #64748b;
+    color: var(--aisim-muted, #64748b);
 }
 .aisim-slider-large {
     height: 6px;
     border-radius: 3px;
-    accent-color: #0f172a;
+    accent-color: var(--aisim-blue, #0f172a);
 }
 
 /* 2x2 Confusion Matrix Grid */
@@ -305,7 +305,7 @@
 }
 .aisim-matrix-head {
     font-weight: 700;
-    color: #475569;
+    color: var(--aisim-muted, #475569);
     padding: 4px;
 }
 .aisim-matrix-rowhead {
@@ -313,7 +313,7 @@
     align-items: center;
     justify-content: center;
     font-weight: 700;
-    color: #475569;
+    color: var(--aisim-muted, #475569);
     font-size: 0.75rem;
     line-height: 1.2;
     text-align: right;
@@ -341,24 +341,24 @@
 }
 
 .aisim-cell-tp {
-    background: #dcfce7;
-    color: #15803d;
-    border-color: #86efac;
+    background: var(--aisim-green-bg, #dcfce7);
+    color: var(--aisim-green-text, #15803d);
+    border-color: var(--aisim-green-border, #86efac);
 }
 .aisim-cell-tn {
-    background: #e0f2fe;
-    color: #0369a1;
-    border-color: #7dd3fc;
+    background: var(--aisim-sky-bg, #e0f2fe);
+    color: var(--aisim-sky-text, #0369a1);
+    border-color: var(--aisim-sky-border, #7dd3fc);
 }
 .aisim-cell-fn {
-    background: #fee2e2;
-    color: #b91c1c;
-    border-color: #fca5a5;
+    background: var(--aisim-red-bg, #fee2e2);
+    color: var(--aisim-red-text, #b91c1c);
+    border-color: var(--aisim-red-border, #fca5a5);
 }
 .aisim-cell-fp {
-    background: #ffedd5;
-    color: #c2410c;
-    border-color: #fdba74;
+    background: var(--aisim-orange-bg, #ffedd5);
+    color: var(--aisim-orange-text, #c2410c);
+    border-color: var(--aisim-orange-border, #fdba74);
 }
 
 /* Metric Progress Rows */
@@ -373,13 +373,13 @@
     justify-content: space-between;
     font-size: 0.82rem;
     font-weight: 600;
-    color: #334155;
+    color: var(--aisim-muted, #334155);
     margin-bottom: 3px;
 }
 .aisim-prog-bar {
     width: 100%;
     height: 7px;
-    background: #e2e8f0;
+    background: var(--aisim-track, #e2e8f0);
     border-radius: 4px;
     overflow: hidden;
 }
@@ -401,8 +401,8 @@
 
 /* Advice / Pedagogical Card */
 .aisim-advice-card {
-    background: #eff6ff;
-    border: 1px solid #bfdbfe;
+    background: var(--aisim-advice-bg, #eff6ff);
+    border: 1px solid var(--aisim-advice-border, #bfdbfe);
     display: flex;
     gap: 12px;
     align-items: center;
@@ -413,13 +413,13 @@
 }
 .aisim-advice-text {
     font-size: 0.88rem;
-    color: #1e40af;
+    color: var(--aisim-advice-text, #1e40af);
     line-height: 1.4;
 }
 
 /* Status Bar */
 .aisim-status-bar {
-    background: #f1f5f9;
+    background: var(--aisim-card, #f1f5f9);
     padding: 0.5rem 0.85rem;
     border-radius: 6px;
     font-size: 0.85rem;
@@ -429,22 +429,22 @@
     border-left: 4px solid #3b82f6;
 }
 .aisim-status-bar.converged {
-    background: #f0fdf4;
+    background: var(--aisim-green-bg, #f0fdf4);
     border-left-color: #22c55e;
-    color: #15803d;
+    color: var(--aisim-green-text, #15803d);
 }
 .aisim-status-bar.diverging {
-    background: #fef2f2;
+    background: var(--aisim-red-bg, #fef2f2);
     border-left-color: #ef4444;
-    color: #b91c1c;
+    color: var(--aisim-red-text, #b91c1c);
 }
 
 .aisim-mini-chart {
     width: 100%;
     height: 130px;
     display: block;
-    background: #fff;
-    border: 1px solid #e2e8f0;
+    background: var(--aisim-card, #fff);
+    border: 1px solid var(--aisim-border, #e2e8f0);
     border-radius: 4px;
 }
 
@@ -460,7 +460,7 @@
 .aisim-conv-canvas {
     width: 100%;
     display: block;
-    border: 1px solid #cbd5e1;
+    border: 1px solid var(--aisim-border, #cbd5e1);
     border-radius: 6px;
     cursor: crosshair;
     image-rendering: pixelated;
@@ -477,9 +477,10 @@
     padding: 0.45rem 0.25rem;
     font-size: 1rem;
     text-align: center;
-    border: 1px solid #cbd5e1;
+    border: 1px solid var(--aisim-border, #cbd5e1);
     border-radius: 6px;
-    background: #fff;
+    background: var(--aisim-bg, #fff);
+    color: inherit;
 }
 .aisim-conv-row {
     display: flex;
@@ -506,6 +507,35 @@
     font-size: 0.8rem;
 }
 
+/* Notes, legends under a chart and words in the colour of their curve */
+.aisim-note {
+    font-size: 0.78rem;
+    line-height: 1.4;
+    color: var(--aisim-muted, #64748b);
+}
+.aisim-u-legend {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 4px;
+    font-size: 0.75rem;
+    color: var(--aisim-muted, #64748b);
+}
+.aisim-line-thick {
+    height: 3px;
+}
+.aisim-line-blue {
+    background: var(--aisim-blue, #2563eb);
+}
+.aisim-ink-blue {
+    color: var(--aisim-blue, #2563eb);
+}
+.aisim-ink-red {
+    color: var(--aisim-red, #dc2626);
+}
+.aisim-ink-amber {
+    color: var(--aisim-amber, #b45309);
+}
+
 /* Cross-validation */
 .aisim-cv-square {
     display: inline-block;
@@ -517,7 +547,7 @@
     margin: -4px 0 10px;
     font-size: 0.78rem;
     line-height: 1.4;
-    color: #64748b;
+    color: var(--aisim-muted, #64748b);
 }
 .aisim-cv-legend {
     display: flex;
@@ -537,13 +567,13 @@
 .aisim-dp-table th,
 .aisim-dp-table td {
     padding: 3px 6px;
-    border-bottom: 1px solid #e2e8f0;
+    border-bottom: 1px solid var(--aisim-border, #e2e8f0);
     text-align: right;
 }
 .aisim-dp-table th:first-child,
 .aisim-dp-table td:first-child {
     text-align: left;
-    color: #475569;
+    color: var(--aisim-muted, #475569);
 }
 .aisim-dp-hists {
     display: grid;
@@ -553,7 +583,7 @@
 }
 .aisim-dp-hist-title {
     font-size: 0.75rem;
-    color: #475569;
+    color: var(--aisim-muted, #475569);
 }
 .aisim-dp-filled {
     display: inline-block;
@@ -565,7 +595,7 @@
     display: inline-block;
     width: 9px;
     height: 9px;
-    border: 2.5px solid #0f172a;
+    border: 2.5px solid var(--aisim-text, #0f172a);
 }
 
 @media (max-width: 480px) {
@@ -579,13 +609,13 @@
     margin: -4px 0 8px;
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     font-size: 0.85rem;
-    color: #475569;
+    color: var(--aisim-muted, #475569);
 }
 
 /* Q-learning */
 .aisim-ql-legend {
     font-size: 0.8rem;
-    color: #475569;
+    color: var(--aisim-muted, #475569);
     line-height: 1.45;
 }
 
@@ -601,16 +631,16 @@
     display: inline-block;
     width: 16px;
     height: 0;
-    border-top: 2px solid #2563eb;
+    border-top: 2px solid var(--aisim-blue, #2563eb);
 }
 .aisim-rnn-h {
-    border-top: 2px dashed #a855f7;
+    border-top: 2px dashed var(--aisim-purple, #a855f7);
 }
 .aisim-rnn-y {
-    border-top: 2px solid #2563eb;
+    border-top: 2px solid var(--aisim-blue, #2563eb);
 }
 .aisim-rnn-target {
-    border-top: 2px dashed #16a34a;
+    border-top: 2px dashed var(--aisim-green, #16a34a);
 }
 .aisim-rnn .aisim-canvas-box {
     min-height: 0;
@@ -634,7 +664,7 @@ html.aisim-noscroll body {
     z-index: 1100;
     margin: 0;
     overflow: auto;
-    background-color: var(--bs-body-bg, #fff);
+    background-color: var(--aisim-bg, var(--bs-body-bg, #fff));
 }
 
 .aisim-header .aisim-title {
@@ -648,58 +678,73 @@ html.aisim-noscroll body {
     border-radius: 0;
 }
 
-/* Colour themes (filter_aisim/theme): native dark and high-contrast palettes without filter: invert(). */
+/*
+ * Colour themes (filter_aisim/theme-lazy): the rules above use these variables, with the light colour as the fallback.
+ * The colours of the drawings are in amd/src/canvas-lazy.js; the blue, red, green and purple here are the same.
+ */
+[data-labtheme="vs-dark"],
+[data-labtheme="hc-black"] {
+    color-scheme: dark;
+    --aisim-blue: #60a5fa;
+    --aisim-red: #f87171;
+    --aisim-green: #4ade80;
+    --aisim-purple: #c084fc;
+    --aisim-amber: #f59e0b;
+    --aisim-value: #7dd3fc;
+}
+
 [data-labtheme="vs-dark"] {
     --aisim-bg: #0f172a;
-    --aisim-surface: #1e293b;
     --aisim-card: #1e293b;
     --aisim-border: #334155;
     --aisim-text: #f1f5f9;
     --aisim-muted: #cbd5e1;
+    --aisim-button: #334155;
+    --aisim-button-hover: #475569;
+    --aisim-track: #334155;
+    --aisim-advice-bg: #172a4a;
+    --aisim-advice-border: #274b86;
+    --aisim-advice-text: #bfdbfe;
+    --aisim-green-bg: #14361f;
+    --aisim-green-border: #22713d;
+    --aisim-green-text: #86efac;
+    --aisim-sky-bg: #0c3247;
+    --aisim-sky-border: #0f658f;
+    --aisim-sky-text: #7dd3fc;
+    --aisim-red-bg: #451a1e;
+    --aisim-red-hover: #5f1f25;
+    --aisim-red-border: #8f2b2b;
+    --aisim-red-text: #fca5a5;
+    --aisim-orange-bg: #43230f;
+    --aisim-orange-border: #934411;
+    --aisim-orange-text: #fdba74;
 }
 
 [data-labtheme="hc-black"] {
     --aisim-bg: #000;
-    --aisim-surface: #0a0a0a;
     --aisim-card: #000;
     --aisim-border: #fff;
     --aisim-text: #fff;
     --aisim-muted: #f8fafc;
-}
-
-[data-labtheme="vs-dark"] .aisim-container,
-[data-labtheme="hc-black"] .aisim-container {
-    background: var(--aisim-bg);
-    border-color: var(--aisim-border);
-    color: var(--aisim-text);
-}
-
-[data-labtheme="vs-dark"] .aisim-card,
-[data-labtheme="vs-dark"] .aisim-canvas-box,
-[data-labtheme="vs-dark"] .aisim-status-bar,
-[data-labtheme="vs-dark"] .aisim-conv-calc,
-[data-labtheme="hc-black"] .aisim-card,
-[data-labtheme="hc-black"] .aisim-canvas-box,
-[data-labtheme="hc-black"] .aisim-status-bar,
-[data-labtheme="hc-black"] .aisim-conv-calc {
-    background: var(--aisim-card);
-    border-color: var(--aisim-border);
-    color: var(--aisim-text);
-}
-
-[data-labtheme="vs-dark"] .aisim-card-title,
-[data-labtheme="vs-dark"] .aisim-slider-group label,
-[data-labtheme="vs-dark"] .aisim-stat-row,
-[data-labtheme="hc-black"] .aisim-card-title,
-[data-labtheme="hc-black"] .aisim-slider-group label,
-[data-labtheme="hc-black"] .aisim-stat-row {
-    color: var(--aisim-muted);
-    border-color: var(--aisim-border);
-}
-
-[data-labtheme="vs-dark"] .aisim-stat-val,
-[data-labtheme="hc-black"] .aisim-stat-val {
-    color: var(--aisim-text);
+    --aisim-button: #000;
+    --aisim-button-hover: #333;
+    --aisim-track: #475569;
+    --aisim-advice-bg: #000;
+    --aisim-advice-border: #fff;
+    --aisim-advice-text: #fff;
+    --aisim-green-bg: #000;
+    --aisim-green-border: #86efac;
+    --aisim-green-text: #86efac;
+    --aisim-sky-bg: #000;
+    --aisim-sky-border: #7dd3fc;
+    --aisim-sky-text: #7dd3fc;
+    --aisim-red-bg: #000;
+    --aisim-red-hover: #333;
+    --aisim-red-border: #fca5a5;
+    --aisim-red-text: #fca5a5;
+    --aisim-orange-bg: #000;
+    --aisim-orange-border: #fdba74;
+    --aisim-orange-text: #fdba74;
 }
 
 [data-labtheme="hc-black"] .aisim-btn,

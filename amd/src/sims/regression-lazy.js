@@ -22,6 +22,7 @@
  */
 
 import {renderTemplate, whenRendered, selectOptions} from 'filter_aisim/sims/layout-lazy';
+import {redrawOnTheme, themedContext} from 'filter_aisim/canvas-lazy';
 
 export class RegressionSim {
     /**
@@ -63,6 +64,10 @@ export class RegressionSim {
         this.initData();
         whenRendered(this.renderLayout(), () => {
             this.bindEvents();
+            redrawOnTheme(this.container, () => {
+                this.drawRegressionPlot();
+                this.drawUCurve();
+            });
             this.update();
         });
     }
@@ -236,8 +241,8 @@ export class RegressionSim {
         await renderTemplate(this.container, 'regression', context);
         this.canvas = this.container.querySelector('#aisim-reg-canvas');
         this.uCanvas = this.container.querySelector('#aisim-reg-u-canvas');
-        this.ctx = this.canvas.getContext('2d');
-        this.uCtx = this.uCanvas.getContext('2d');
+        this.ctx = themedContext(this.canvas);
+        this.uCtx = themedContext(this.uCanvas);
         this.setupDPI();
     }
 

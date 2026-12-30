@@ -134,9 +134,9 @@
 
                 <div class="aisim-card">
                     <div class="aisim-card-title">{{t.metrics}}</div>
-                    <div class="aisim-stat-row"><span style="color:#2563eb;">{{t.trainError}}</span>
+                    <div class="aisim-stat-row"><span class="aisim-ink-blue">{{t.trainError}}</span>
                         <span class="aisim-stat-val" id="aisim-cv-train">–</span></div>
-                    <div class="aisim-stat-row"><span style="color:#ef4444;">{{t.cvError}}</span>
+                    <div class="aisim-stat-row"><span class="aisim-ink-red">{{t.cvError}}</span>
                         <span class="aisim-stat-val" id="aisim-cv-mean">–</span></div>
                     <div class="aisim-stat-row"><span>{{t.cvSpread}}</span>
                         <span class="aisim-stat-val" id="aisim-cv-sd">–</span></div>
@@ -150,9 +150,9 @@
                     <div class="aisim-card-title">{{t.curveTitle}}</div>
                     <canvas class="aisim-canvas" id="aisim-cv-curve" style="height:170px;"></canvas>
                     <div class="aisim-cv-legend">
-                        <span style="color:#2563eb;">■ {{t.trainShort}}</span>
-                        <span style="color:#ef4444;">■ {{t.cvShort}}</span>
-                        <span style="color:#f59e0b;">★ d</span>
+                        <span class="aisim-ink-blue">■ {{t.trainShort}}</span>
+                        <span class="aisim-ink-red">■ {{t.cvShort}}</span>
+                        <span class="aisim-ink-amber">★ d</span>
                     </div>
                 </div>
             </div>

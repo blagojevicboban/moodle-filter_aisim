@@ -26,6 +26,7 @@
  */
 
 import {renderTemplate, whenRendered, selectOptions} from 'filter_aisim/sims/layout-lazy';
+import {redrawOnTheme, themedContext} from 'filter_aisim/canvas-lazy';
 
 const DATASETS = ['machine', 'patients'];
 const MISSING = ['zero', 'drop', 'mean', 'median'];
@@ -128,6 +129,7 @@ export class DataPrepSim {
         this.initData();
         whenRendered(this.renderLayout(), () => {
             this.bindEvents();
+            redrawOnTheme(this.container, () => this.draw());
             this.update();
         });
     }
@@ -297,7 +299,7 @@ export class DataPrepSim {
             const h = rect.height || fallbackH;
             cv.width = w * dpr;
             cv.height = h * dpr;
-            const ctx = cv.getContext('2d');
+            const ctx = themedContext(cv);
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
             this.sizesPx[key] = {w, h, ctx};
         }

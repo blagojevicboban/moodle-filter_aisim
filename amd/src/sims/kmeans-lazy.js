@@ -22,6 +22,7 @@
  */
 
 import {renderTemplate, whenRendered, selectOptions} from 'filter_aisim/sims/layout-lazy';
+import {redrawOnTheme, themedContext} from 'filter_aisim/canvas-lazy';
 
 /**
  * Find the center closest to a point (squared Euclidean distance).
@@ -94,6 +95,10 @@ export class KMeansSim {
         this.initData();
         whenRendered(this.renderLayout(), () => {
             this.bindEvents();
+            redrawOnTheme(this.container, () => {
+                this.draw();
+                this.drawElbow();
+            });
             this.update();
         });
     }
@@ -198,8 +203,8 @@ export class KMeansSim {
         await renderTemplate(this.container, 'kmeans', context);
         this.canvas = this.container.querySelector('#aisim-km-canvas');
         this.elbowCanvas = this.container.querySelector('#aisim-km-elbow-canvas');
-        this.ctx = this.canvas.getContext('2d');
-        this.elbowCtx = this.elbowCanvas.getContext('2d');
+        this.ctx = themedContext(this.canvas);
+        this.elbowCtx = themedContext(this.elbowCanvas);
         this.setupDPI();
     }
 

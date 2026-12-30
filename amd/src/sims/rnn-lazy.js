@@ -27,6 +27,7 @@
  */
 
 import {renderTemplate, whenRendered, selectOptions} from 'filter_aisim/sims/layout-lazy';
+import {redrawOnTheme, themedContext} from 'filter_aisim/canvas-lazy';
 
 const DATASETS = ['temperature', 'memory'];
 /** Hours of the temperature series. */
@@ -124,6 +125,7 @@ export class RnnSim {
         this.initData();
         whenRendered(this.renderLayout(), () => {
             this.bindEvents();
+            redrawOnTheme(this.container, () => this.draw());
             this.update();
         });
     }
@@ -288,7 +290,7 @@ export class RnnSim {
             const h = rect.height || fallbackH;
             cv.width = w * dpr;
             cv.height = h * dpr;
-            const ctx = cv.getContext('2d');
+            const ctx = themedContext(cv);
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
             this.sizesPx[key] = {w, h, ctx};
         }
@@ -546,7 +548,7 @@ export class RnnSim {
             const v = hs[t];
             ctx.beginPath();
             ctx.arc(x, yH, r, 0, Math.PI * 2);
-            ctx.fillStyle = v < 0 ? `rgba(239, 68, 68, ${0.15 + 0.6 * Math.abs(v)})`
+            ctx.fillStyle = v < 0 ? `rgba(220, 38, 38, ${0.15 + 0.6 * Math.abs(v)})`
                 : `rgba(168, 85, 247, ${0.15 + 0.6 * Math.abs(v)})`;
             ctx.fill();
             ctx.strokeStyle = '#475569';

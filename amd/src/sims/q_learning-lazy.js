@@ -25,6 +25,7 @@
  */
 
 import {renderTemplate, whenRendered, selectOptions, showSteps} from 'filter_aisim/sims/layout-lazy';
+import {redrawOnTheme, themedContext} from 'filter_aisim/canvas-lazy';
 
 /** Maps: S start, G goal, T small treasure, # wall, C cliff. */
 const MAPS = {
@@ -136,6 +137,7 @@ export class QLearningSim {
         this.reset();
         whenRendered(this.renderLayout(), () => {
             this.bindEvents();
+            redrawOnTheme(this.container, () => this.draw());
             // Re-train to a saved state (quiz review, shared links): same seed and settings give the same Q-table.
             this.trainEpisodes(Math.min(MAX_EPISODES, Math.max(0, parseInt(options.episodes, 10) || 0)));
             this.update(true);
@@ -334,7 +336,7 @@ export class QLearningSim {
             const cw = cv.getBoundingClientRect().width || w;
             cv.width = cw * dpr;
             cv.height = ch * dpr;
-            const ctx = cv.getContext('2d');
+            const ctx = themedContext(cv);
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
             this.sizesPx[key] = {w: cw, h: ch, ctx};
         }

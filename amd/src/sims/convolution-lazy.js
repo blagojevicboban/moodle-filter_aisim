@@ -25,6 +25,7 @@
  */
 
 import {renderTemplate, whenRendered, selectOptions, showSteps} from 'filter_aisim/sims/layout-lazy';
+import {redrawOnTheme, themedContext} from 'filter_aisim/canvas-lazy';
 
 const SIZE = 28;
 
@@ -139,6 +140,7 @@ export class ConvolutionSim {
         this.initImage();
         whenRendered(this.renderLayout(), () => {
             this.bindEvents();
+            redrawOnTheme(this.container, () => this.draw());
             window.addEventListener('resize', () => {
                 this.setupDPI();
                 this.draw();
@@ -339,7 +341,7 @@ export class ConvolutionSim {
             cv.width = w * dpr;
             cv.height = w * dpr;
             cv.style.height = `${w}px`;
-            const ctx = cv.getContext('2d');
+            const ctx = themedContext(cv);
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
             this.sizesPx[key] = {w, ctx};
         }

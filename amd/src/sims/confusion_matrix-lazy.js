@@ -22,6 +22,7 @@
  */
 
 import {renderTemplate, whenRendered, selectOptions} from 'filter_aisim/sims/layout-lazy';
+import {redrawOnTheme, themedContext} from 'filter_aisim/canvas-lazy';
 
 /**
  * A small repeatable random generator.
@@ -102,6 +103,10 @@ export class ConfusionMatrixSim {
 
         whenRendered(this.renderLayout(), () => {
             this.bindEvents();
+            redrawOnTheme(this.container, () => {
+                this.drawDistribution();
+                this.drawROC(this.calcMatrixAt(this.threshold));
+            });
             this.update();
         });
     }
@@ -210,8 +215,8 @@ export class ConfusionMatrixSim {
         await renderTemplate(this.container, 'confusion_matrix', context);
         this.distCanvas = this.container.querySelector('#aisim-cm-dist-canvas');
         this.rocCanvas = this.container.querySelector('#aisim-cm-roc-canvas');
-        this.distCtx = this.distCanvas.getContext('2d');
-        this.rocCtx = this.rocCanvas.getContext('2d');
+        this.distCtx = themedContext(this.distCanvas);
+        this.rocCtx = themedContext(this.rocCanvas);
         this.setupDPI();
     }
 

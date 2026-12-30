@@ -25,6 +25,7 @@
  */
 
 import {renderTemplate, whenRendered, selectOptions, showSteps} from 'filter_aisim/sims/layout-lazy';
+import {redrawOnTheme, themedContext} from 'filter_aisim/canvas-lazy';
 
 const DATASETS = ['machine', 'exam', 'ring'];
 const MAX_EPOCHS = 2000;
@@ -108,6 +109,7 @@ export class LogisticSim {
         this.resetTraining();
         whenRendered(this.renderLayout(), () => {
             this.bindEvents();
+            redrawOnTheme(this.container, () => this.draw());
             // A saved state (quiz review, shared links) restores the weights; the epochs are only shown again.
             this.epoch = Math.min(MAX_EPOCHS, Math.max(0, parseInt(options.epochs, 10) || 0));
             this.update(true);
@@ -305,7 +307,7 @@ export class LogisticSim {
             const h = rect.height || fallbackH;
             cv.width = w * dpr;
             cv.height = h * dpr;
-            const ctx = cv.getContext('2d');
+            const ctx = themedContext(cv);
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
             this.sizesPx[key] = {w, h, ctx};
         }

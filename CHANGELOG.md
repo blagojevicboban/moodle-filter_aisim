@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.1] - 2026-12-30
+
+### Fixed
+- The drawings of all 13 simulations now follow the dark and the high contrast theme. They were drawn with dark ink on the dark card, so axes, labels, boundaries and some curves could not be read (`amd/src/canvas-lazy.js`). They are drawn again at once when the theme changes.
+- Texts, legends, tables, buttons, the cells of the confusion matrix, the advice and the status bar have their own colours in the dark and the high contrast theme (variables in `styles.css`); colours are no longer written in the templates.
+- A simulation opened in the dark theme gets the dark colour mode of Bootstrap from the start, not only after a click on the theme button.
+- The hint of the logistic regression speaks of points with a ring, not a black ring: in the dark theme the ring is white (all five languages).
+- Light theme: darker red, blue and amber for small texts that had too little contrast.
+
+### Added
+- Node.js tests of the contrast of every colour the simulations draw with (`tests/canvas.test.mjs`).
+
 ## [1.1.0] - 2026-12-27
 
 ### Added

@@ -25,10 +25,11 @@
  * Initialize the viewer by loading the lazy implementation on demand.
  *
  * @param {Object|null} [work] Class view / Follow the teacher capabilities for this page
+ * @param {Object|null} [tutor] Lab Tutor config (local_labtutor), null when off
  */
-export const init = (work = null) => {
+export const init = (work = null, tutor = null) => {
     import('filter_aisim/viewer-lazy').then((mod) => {
-        mod.init(work);
+        mod.init(work, tutor);
         return null;
     }).catch(() => null);
 };

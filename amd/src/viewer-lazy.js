@@ -137,6 +137,42 @@ const mountOne = async(el, work) => {
     });
 };
 
+let pageTutor = null;
+
+/**
+ * Mount the optional Lab Tutor character (local_labtutor) beside an AISim simulation.
+ *
+ * @param {HTMLElement} el
+ */
+const addTutor = async(el) => {
+    if (!pageTutor || el.closest('.que')) {
+        return;
+    }
+    const before = el.previousElementSibling;
+    const task = before && /^(P|H[1-6]|DIV)$/.test(before.tagName) && !before.querySelector('[data-aisim]')
+        ? before.textContent.trim().slice(0, 1500) : '';
+    const sim = el.getAttribute('data-aisim') || 'machine learning';
+    try {
+        const {mount: mountTutor} = await import('local_labtutor/avatar');
+        await mountTutor(el, {
+            contextid: pageTutor.contextid,
+            kind: 'aisim',
+            name: pageTutor.name,
+            ai: pageTutor.ai,
+            openquiz: pageTutor.openquiz || '',
+            speech: Boolean(pageTutor.speech),
+            speechlang: pageTutor.speechlang || '',
+            lang: () => sim,
+            getTask: () => task,
+            getWork: () => el.textContent.replace(/\s+/g, ' ').trim().slice(0, 3000),
+            getProblem: () => '',
+            getOutcome: () => '',
+        });
+    } catch (e) {
+        // Optional companion plugin: without local_labtutor the simulation works as before.
+    }
+};
+
 /**
  * Mount simulations on elements matching SELECTOR.
  *
@@ -151,7 +187,7 @@ const mount = (root) => {
             return;
         }
         el.dataset.aisimMounted = 'true';
-        mountOne(el, pageWork).catch(Notification.exception);
+        mountOne(el, pageWork).then(() => addTutor(el)).catch(Notification.exception);
     });
 };
 
@@ -159,10 +195,14 @@ const mount = (root) => {
  * Initialize the viewer.
  *
  * @param {Object|null} [work]
+ * @param {Object|null} [tutor]
  */
-export const init = (work = null) => {
+export const init = (work = null, tutor = null) => {
     if (work) {
         pageWork = work;
+    }
+    if (tutor) {
+        pageTutor = tutor;
     }
     mount(document);
     if (!initialised) {
